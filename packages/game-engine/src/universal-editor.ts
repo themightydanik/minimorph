@@ -47,7 +47,7 @@ export function mountUniversalEditor(host:HTMLElement,launch:Launch) {
   app.root.addChild(camera);
   const light=new pc.Entity("Sun");light.addComponent("light",{type:"directional",intensity:1.4,castShadows:false});light.setEulerAngles(45,30,0);app.root.addChild(light);
   const ambient=new pc.Color(.42,.48,.65);app.scene.ambientLight=ambient;
-  let sceneRoot=new pc.Entity("Track"),picks:Array<{entity:pc.Entity;layer:Layer;index:number;point?:number}>[];
+  let sceneRoot=new pc.Entity("Track"),picks:Array<{entity:pc.Entity;layer:Layer;index:number;point?:number}>=[];
   const glbCache=new Map<string,pc.Asset>();
   const loading=new Set<string>();
   const failed=new Set<string>();
