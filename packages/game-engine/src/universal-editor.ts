@@ -47,7 +47,7 @@ export function mountUniversalEditor(host:HTMLElement,launch:Launch) {
   app.root.addChild(camera);
   const light=new pc.Entity("Sun");light.addComponent("light",{type:"directional",intensity:1.4,castShadows:false});light.setEulerAngles(45,30,0);app.root.addChild(light);
   const ambient=new pc.Color(.42,.48,.65);app.scene.ambientLight=ambient;
-  let sceneRoot=new pc.Entity("Track"),picks:Array<{entity:pc.Entity;layer:Layer;index:number}>=[];
+  let sceneRoot=new pc.Entity("Track"),picks:Array<{entity:pc.Entity;layer:Layer;index:number;point?:number}>[];
   const glbCache=new Map<string,pc.Asset>();
   const loading=new Set<string>();
   const failed=new Set<string>();
@@ -129,7 +129,7 @@ export function mountUniversalEditor(host:HTMLElement,launch:Launch) {
   const track=q<HTMLSelectElement>("[data-track]");for(const a of arenas){const opt=document.createElement("option");opt.value=a.id;opt.textContent=a.name;track.add(opt);}
   track.addEventListener("change",()=>{base=arenas.find(a=>a.id===track.value)!;draft=clone(base);past.length=0;future.length=0;updateHistory();selected=0;selectedRoutePoint=-1;target.set(0,0,-Math.max(50,Math.abs(base.finish.z)/2));distance=Math.max(80,Math.abs(base.finish.z)*.75);positionCamera();refresh();status.textContent="Switched track. Save/export previous edits before switching.";});
   q<HTMLSelectElement>("[data-layer]").addEventListener("change",e=>{layer=(e.target as HTMLSelectElement).value as Layer;selected=0;selectedRoutePoint=-1;refresh();});
-  items.addEventListener("change",()=>{selected=Number(items.value);rebuild();inspector();});
+  items.addEventListener("change",()=>{selected=Number(items.value);selectedRoutePoint=-1;rebuild();inspector();});
   q("[data-undo]").addEventListener("click",()=>{const before=past.pop();if(!before)return;future.push(clone(draft));draft=before;refresh();updateHistory();});
   q("[data-redo]").addEventListener("click",()=>{const after=future.pop();if(!after)return;past.push(clone(draft));draft=after;refresh();updateHistory();});
   q("[data-add]").addEventListener("click",()=>{if(layer==="spawn"||layer==="finish"){status.textContent="Spawn and finish are edited in the Inspector.";return;}const before=clone(draft);if(layer==="routes"){const route=draft.routes[selected];if(!route){status.textContent="Select a route first.";return;}const last=route.points[route.points.length-1]??draft.spawn;route.points.push({x:last.x,y:last.y,z:last.z-4});selectedRoutePoint=route.points.length-1;record(before);refresh();status.textContent="Waypoint added. Drag its marker or edit X/Y/Z.";return;}const list=arr(layer);let o:Record<string,unknown>;
